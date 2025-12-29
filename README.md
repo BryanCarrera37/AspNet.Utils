@@ -1,4 +1,4 @@
-# AspNet.Utils
+# BryanCM.AspNet.Utils
 
 This is a project dedicated only to define a set of common functionalities that can be used across multiple projects. These functionalities can be:
 
@@ -52,7 +52,7 @@ public enum Status
 ... you can use this:
 
 ```csharp
-using AspNet.Utils.Helpers;
+using BryanCM.AspNet.Utils.Helpers;
 
 var statusReceived = "created";
 EnumHelper.GetFromString<Status>(statusReceived);
@@ -61,7 +61,7 @@ EnumHelper.GetFromString<Status>(statusReceived);
 And how can you determine if a value is defined within an **Enum**?, just do the following putting all together:
 
 ```csharp
-using AspNet.Utils.Helpers;
+using BryanCM.AspNet.Utils.Helpers;
 
 var statusReceived = "created";
 if (!EnumHelper.IsInEnumNames<Status>(statusReceived)) { // Verification of Existence
@@ -76,7 +76,7 @@ var status = EnumHelper.GetFromString<Status>(statusReceived);
 You can define your own errors using an `Abstract Class` as the **Base**:
 
 ```csharp
-using AspNet.Utils.Abstractions
+using BryanCM.AspNet.Utils.Abstractions
 
 public sealed static class PersonErrors : BaseErrors
 {
@@ -91,7 +91,7 @@ public sealed static class PersonErrors : BaseErrors
 #### In case of Success
 
 ```csharp
-using AspNet.Utils.Abstractions;
+using BryanCM.AspNet.Utils.Abstractions;
 
 class Person
 {
@@ -109,7 +109,7 @@ Result<Person>.Success(new Person{
 #### In case of Failure
 
 ```csharp
-using AspNet.Utils.Abstractions;
+using BryanCM.AspNet.Utils.Abstractions;
 
 class Person
 {
@@ -124,7 +124,7 @@ Result<Person>.Failure(PersonErrors.NotFound);
 ### Usage of Regex
 
 ```csharp
-using AspNet.Utils.Regex;
+using BryanCM.AspNet.Utils.Regex;
 
 var email = "john.doe@example.com";
 
@@ -148,6 +148,6 @@ This project uses [**xUnit**](https://xunit.net/) for **Unit Tests**.
 To run the tests:
 
 ```bash
-cd src\AspNet.Utils.\Tests
+cd src\BryanCM.AspNet.Utils\Tests
 dotnet tests
 ```
