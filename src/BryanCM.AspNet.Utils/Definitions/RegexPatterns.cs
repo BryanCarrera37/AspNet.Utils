@@ -1,6 +1,6 @@
 ﻿using RE = System.Text.RegularExpressions;
 
-namespace BryanCM.AspNet.Utils.Regex
+namespace BryanCM.AspNet.Utils.Definitions
 {
     /// <summary>
     /// Provides static readonly fields with predefined patterns and 200ms as the MatchTimeout.
@@ -26,9 +26,9 @@ namespace BryanCM.AspNet.Utils.Regex
         /// <summary>
         /// Pattern for URL Addresses
         /// </summary>
-        public static readonly Regex Url = new(
+        public static readonly RE.Regex Url = new(
             @"^https?:\/\/(?:www\.)?[-a-zA-Z0-9@:%._\+~#=]{1,256}\.[a-zA-Z0-9()]{1,6}\b([-a-zA-Z0-9()@:%_\+.~#?&//=]*)$",
-            RegexOptions.Compiled,
+            RE.RegexOptions.Compiled,
             TimeSpan.FromMilliseconds(200));
     }
 }
