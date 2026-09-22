@@ -1,76 +1,99 @@
 ﻿namespace BryanCM.AspNet.Utils.Abstractions
 {
     /// <summary>
-    /// Provides the necessary properties and methods to handle the Result Pattern.
+    /// Object that represents a Operation's Outcome.
     /// </summary>
-    public class Result
+    public record Result
     {
         /// <summary>
-        /// Property to specify if the result was successful.
+        /// Property that specifies if the Operation was successful.
         /// </summary>
         public bool IsSuccess { get; }
 
         /// <summary>
-        /// Property to specify if the result wasn't successful (failed).
+        /// Property that specifies if the Operation has failed.
         /// </summary>
-        public bool IsFailure => !IsSuccess;
+        public bool IsFailure { get => !IsSuccess; }
 
         /// <summary>
-        /// Error constructed to specify more details about the result's failure.
+        /// Object that represents the error related with the Operation that has failed.
         /// </summary>
-        public Error Error { get; }
+        public Error? Error { get; }
 
-        protected Result(bool isSuccess, Error error)
+        /// <summary>
+        /// Properties that can be used to handle specific scenarios or situations when the <see cref="Error"/> is shown.
+        /// </summary>
+        public ErrorProps? ErrorProps { get; }
+
+        /// <summary>
+        /// Constructor that can be used for those classes that inherit from this one and want to implement their own logic and properties.
+        /// </summary>
+        /// <param name="isSuccess">Boolean value that determines if the Operation was executed successfully.</param>
+        /// <param name="error">Optional param to specify a specific error related with the Operation executed.</param>
+        /// <param name="errorProps">Additional props with the error being thrown.</param>
+        /// <exception cref="ArgumentException">Thrown when passing an error different to <see cref="Error.None"/> when passing <see cref="true"/> for isSuccess.</exception>
+        protected Result(bool isSuccess, Error? error, ErrorProps? errorProps)
         {
             if (isSuccess && error != Error.None || !isSuccess && error == Error.None)
                 throw new ArgumentException("Invalid error", nameof(error));
 
             IsSuccess = isSuccess;
             Error = error;
+            ErrorProps = errorProps;
         }
 
         /// <summary>
-        /// Method to construct a Success Result.
+        /// Creates an instance of <see cref="Result"/> specifying that the Operation was successful.
         /// </summary>
-        /// <returns>Result with a status of success (No Errors).</returns>
-        public static Result Success() => new(true, Error.None);
+        /// <returns>Object that represents a Success Outcome.</returns>
+        public static Result Success() => new(true, Error.None, null);
 
         /// <summary>
-        /// Method to construct a Failure Result.
+        /// Creates an instance of <see cref="Result"/> specifying that the Operation has failed.
         /// </summary>
-        /// <param name="error">Error to be set as the reason of the failure.</param>
-        /// <returns>Result with a status of failure.</returns>
-        public static Result Failure(Error error) => new(false, error);
+        /// <param name="error">Object that represents the error related with the Operation that has failed.</param>
+        /// <param name="errorProps">Properties that can be used to handle specific scenarios or situations when the <see cref="Error"/> is shown.</param>
+        /// <returns>Object that represents an Outcome for the Operation that has failed.</returns>
+        public static Result Failure(Error error, ErrorProps? errorProps = null) => new(false, error, errorProps);
+
+        public static implicit operator Result(Error error) =>
+            Failure(error, new(Retry: false, Reason: "No Specified."));
     }
 
     /// <summary>
-    /// Provides the necessary properties and methods to handle the Result Pattern with a generic data (operation's outcome).
+    /// Object that represents a Operation's Outcome with a data related.
     /// </summary>
-    /// <typeparam name="T">Type of operation's outcome (Data)</typeparam>
-    public sealed class Result<T> : Result
+    /// <typeparam name="T">Type of the Operation's Data or Outcome obtained after a specific Operation.</typeparam>
+    public sealed record Result<T> : Result
     {
         /// <summary>
-        /// Object that represents the operation's outcome.
+        /// Value or Object obtained after the Operation was executed successfully.
         /// </summary>
         public T? Data { get; }
 
-        private Result(bool isSuccess, T? data, Error error) : base(isSuccess, error)
+        private Result(
+            bool isSuccess,
+            T? data,
+            Error error,
+            ErrorProps? errorProps) : base(isSuccess, error, errorProps)
         {
             Data = data;
         }
 
         /// <summary>
-        /// Method to construct a Success Result.
+        /// Creates an instance of <see cref="Result"/> specifying that the Operation was successful.
         /// </summary>
-        /// <param name="data">Object that represents the operation's outcome.</param>
-        /// <returns>Result with a status of success (No Errors) and the data as the operation's outcome.</returns>
-        public static Result<T> Success(T data) => new(true, data, Error.None);
+        /// <param name="data"></param>
+        /// <returns>Object that represents a Success Outcome.</returns>
+        public static Result<T> Success(T data) => new(true, data, Error.None, null);
 
         /// <summary>
-        /// Method to construct a Failure Result.
+        /// Creates an instance of <see cref="Result"/> specifying that the Operation has failed.
         /// </summary>
-        /// <param name="error">Error to be set as the reason of the failure.</param>
-        /// <returns>Result with a status of failure.</returns>
-        public static new Result<T> Failure(Error error) => new(false, default, error);
+        /// <param name="error">Object that represents the error related with the Operation that has failed.</param>
+        /// <param name="errorProps">Properties that can be used to handle specific scenarios or situations when the <see cref="Error"/> is shown.</param>
+        /// <returns>Object that represents an Outcome for the Operation that has failed.</returns>
+        public static new Result<T> Failure(Error error, ErrorProps? errorProps = null) =>
+            new(false, default, error, errorProps);
     }
 }

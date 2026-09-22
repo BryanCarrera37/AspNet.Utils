@@ -18,6 +18,6 @@
         /// <param name="name">Value to be evaluated so that determine if it's defined in the Enum provided.</param>
         /// <returns>True if the given name is defined in the provided Enum. Otherwise, false.</returns>
         public static bool IsInEnumNames<T>(string name)
-            => Enum.GetNames(typeof(T)).FirstOrDefault(val => val.Equals(name, StringComparison.OrdinalIgnoreCase)) != null;
+            => Enum.GetNames(typeof(T)).FirstOrDefault(val => val.Equals(name, StringComparison.OrdinalIgnoreCase)) is not null;
     }
 }
